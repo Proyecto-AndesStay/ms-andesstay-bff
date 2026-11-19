@@ -23,6 +23,9 @@ public class BffReservationController {
     @Value("${adminmq.service.url:http://localhost:8083}")
     private String adminMqUrl;
 
+    @Value("${audit.service.url:http://localhost:8085/api/audit}")
+    private String auditUrl;
+
     @GetMapping("/health")
     public ResponseEntity<?> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "service", "ms-andesstay-bff"));
@@ -62,6 +65,13 @@ public class BffReservationController {
         String url = reservationsUrl + "/" + id;
         HttpEntity<Object> entity = createHttpEntityWithAuth(null, authHeader);
         return restTemplate.exchange(url, HttpMethod.DELETE, entity, Object.class);
+    }
+
+    // --- AUDITORÍA KAFKA (Puerto 8085) ---
+    @GetMapping("/audit")
+    public ResponseEntity<?> getAuditLogs(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+        HttpEntity<Object> entity = createHttpEntityWithAuth(null, authHeader);
+        return restTemplate.exchange(auditUrl, HttpMethod.GET, entity, Object.class);
     }
 
     // --- ADMINISTRACIÓN RABBITMQ (Puerto 8083 - EP3) ---
